@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reportes - SmartAttend</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: white;
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-title h1 {
+      color: #667eea;
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .header-title p {
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    .header-icon {
+      width: 40px;
+      height: 40px;
+      fill: #667eea;
+    }
+
+    .export-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-export {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-export:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-export.excel {
+      background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+      color: white;
+    }
+
+    .btn-export.pdf {
+      background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+      color: white;
+    }
+
+    .btn-export svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* FILTROS */
+    .filters-panel {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .filter-group {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+
+    .filter-group label {
+      display: block;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    .filter-group input {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    .filter-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    /* Estilo para Dropdown de Materias */
+    .filter-group select {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      background-color: white;
+      cursor: pointer;
+      appearance: none;
+      /* Remove default arrow */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      background-size: 1.2rem;
+      padding-right: 2.5rem;
+
+      /* Manejo de texto largo */
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .filter-group select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .filter-group select:hover {
+      border-color: #8b5cf6;
+      /* Un toque de color 'chistoso' o vibrante */
+      transform: translateY(-1px);
+    }
+
+    /* Sugerencias de búsqueda */
+    .suggestions-box {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 2px solid #667eea;
+      border-radius: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+      z-index: 100;
+      margin-top: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .suggestions-box.show {
+      display: block;
+    }
+
+    .suggestion-item {
+      padding: 0.7rem;
+      cursor: pointer;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .suggestion-item:hover {
+      background: #f3f4f6;
+    }
+
+    .suggestion-item strong {
+      color: #667eea;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-self: flex-end;
+    }
+
+    .btn-filter {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-filter.apply {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-filter.apply:hover {
+      background: #5568d3;
+    }
+
+    .btn-filter.clear {
+      background: #e5e7eb;
+      color: #333;
+    }
+
+    .btn-filter.clear:hover {
+      background: #d1d5db;
+    }
+
+    .btn-filter.funnel {
+      background: #8b5cf6;
+      color: white;
+      position: relative;
+    }
+
+    .btn-filter.funnel:hover {
+      background: #7c3aed;
+    }
+
+    /* Dropdown del embudo */
+    .dropdown-container {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: white;
+      border: 2px solid #8b5cf6;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: none;
+      min-width: 180px;
+      z-index: 1000;
+      margin-top: 4px;
+    }
+
+    .dropdown-menu.show {
+      display: block;
+    }
+
+    .dropdown-menu button {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: none;
+      background: white;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .dropdown-menu button:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-menu button:hover {
+      background: #f3f4f6;
+      color: #8b5cf6;
+    }
+
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .stat-card .number {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #667eea;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card .label {
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    /* TABLAS */
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    .card h2 {
+      color: #667eea;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: #f8f9fa;
+    }
+
+    th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      color: #333;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+      color: #555;
+    }
+
+    tr:hover {
+      background: #f9fafb;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 3rem;
+    }
+
+    .spinner {
+      margin: 0 auto 1rem;
+      width: 50px;
+      height: 50px;
+      border: 4px solid #f3f4f6;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #666;
+    }
+
+    .empty-state .icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.5rem;
+      background: #6b7280;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      text-decoration: none;
+    }
+
+    .btn-back:hover {
+      background: #4b5563;
+      transform: translateY(-2px);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .export-buttons {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .btn-export {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .filters-panel {
+        flex-direction: column;
+      }
+
+      .filter-actions {
+        width: 100%;
+        flex-direction: column;
+      }
+
+      .btn-filter {
+        width: 100%;
+      }
+
+      th,
+      td {
+        padding: 0.6rem 0.4rem;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-title">
+        <h1>
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 11H7V13H9V11Z" fill="currentColor" />
+            <path d="M13 11H11V13H13V11Z" fill="currentColor" />
+            <path d="M15 11H17V13H15V11Z" fill="currentColor" />
+            <path
+              d="M19 4H18V2H16V4H8V2H6V4H5C3.89 4 3.01 4.9 3.01 6L3 20C3 21.1 3.89 22 5 22H19C20.1 22 21 21.1 21 20V6C21 4.9 20.1 4 19 4ZM19 20H5V9H19V20Z"
+              fill="currentColor" />
+          </svg>
+          Reportes de Asistencia
+        </h1>
+        <p>Estadísticas y registros del sistema</p>
+      </div>
+      <div class="export-buttons">
+        <button onclick="exportToExcel()" class="btn-export excel">
+          <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M28.781,4.405H18.651V2.018L2,4.588V27.115l16.651,2.868V26.445H28.781A1.162,1.162,0,0,0,30,25.349V5.5A1.162,1.162,0,0,0,28.781,4.405Zm.16,21.126H18.617L18.6,23.642h2.487v-2.2H18.581l-.012-1.3h2.518v-2.2H18.55l-.012-1.3h2.549v-2.2H18.53v-1.3h2.557v-2.2H18.53v-1.3h2.557v-2.2H18.53v-2H28.941Z"
+              style="fill:#20744a;fill-rule:evenodd"></path>
+            <rect x="22.487" y="7.439" width="4.323" height="2.2" style="fill:#20744a"></rect>
+            <rect x="22.487" y="10.94" width="4.323" height="2.2" style="fill:#20744a"></rect>
+            <rect x="22.487" y="14.441" width="4.323" height="2.2" style="fill:#20744a"></rect>
+            <rect x="22.487" y="17.942" width="4.323" height="2.2" style="fill:#20744a"></rect>
+            <rect x="22.487" y="21.443" width="4.323" height="2.2" style="fill:#20744a"></rect>
+            <polygon
+              points="6.347 10.673 8.493 10.55 9.842 14.259 11.436 10.397 13.582 10.274 10.976 15.54 13.582 20.819 11.313 20.666 9.781 16.642 8.248 20.513 6.163 20.329 8.585 15.666 6.347 10.673"
+              style="fill:#ffffff;fill-rule:evenodd"></polygon>
+          </svg>
+        </button>
+        <button onclick="exportToPDF()" class="btn-export pdf">
+          <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+            <path style="fill:#E2E5E7;"
+              d="M128,0c-17.6,0-32,14.4-32,32v448c0,17.6,14.4,32,32,32h320c17.6,0,32-14.4,32-32V128L352,0H128z"></path>
+            <path style="fill:#B0B7BD;" d="M384,128h96L352,0v96C352,113.6,366.4,128,384,128z"></path>
+            <polygon style="fill:#CAD1D8;" points="480,224 384,128 480,128"></polygon>
+            <path style="fill:#F15642;"
+              d="M416,416c0,8.8-7.2,16-16,16H48c-8.8,0-16-7.2-16-16V256c0-8.8,7.2-16,16-16h352c8.8,0,16,7.2,16,16 V416z">
+            </path>
+            <path style="fill:#FFFFFF;"
+              d="M101.744,303.152c0-4.224,3.328-8.832,8.688-8.832h29.552c16.64,0,31.616,11.136,31.616,32.48 c0,20.224-14.976,31.488-31.616,31.488h-21.36v16.896c0,5.632-3.584,8.816-8.192,8.816c-4.224,0-8.688-3.184-8.688-8.816V303.152z M118.624,310.432v31.872h21.36c8.576,0,15.36-7.568,15.36-15.504c0-8.944-6.784-16.368-15.36-16.368H118.624z">
+            </path>
+            <path style="fill:#FFFFFF;"
+              d="M196.656,384c-4.224,0-8.832-2.304-8.832-7.92v-72.672c0-4.592,4.608-7.936,8.832-7.936h29.296 c58.464,0,57.184,88.528,1.152,88.528H196.656z M204.72,311.088V368.4h21.232c34.544,0,36.08-57.312,0-57.312H204.72z">
+            </path>
+            <path style="fill:#FFFFFF;"
+              d="M303.872,312.112v20.336h32.624c4.608,0,9.216,4.608,9.216,9.072c0,4.224-4.608,7.68-9.216,7.68 h-32.624v26.864c0,4.48-3.184,7.92-7.664,7.92c-5.632,0-9.072-3.44-9.072-7.92v-72.672c0-4.592,3.456-7.936,9.072-7.936h44.912 c5.632,0,8.96,3.344,8.96,7.936c0,4.096-3.328,8.704-8.96,8.704h-37.248V312.112z">
+            </path>
+            <path style="fill:#CAD1D8;" d="M400,432H96v16h304c8.8,0,16-7.2,16-16v-16C416,424.8,408.8,432,400,432z">
+            </path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- PANEL DE FILTROS MEJORADO -->
+    <div class="filters-panel">
+      <div class="filter-group">
+        <label>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#667eea"
+            style="display: inline; vertical-align: middle; margin-right: 4px;">
+            <path
+              d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" />
+          </svg>
+          Buscar Estudiante
+        </label>
+        <input type="text" id="filterEstudiante" placeholder="Nombre o código..." onkeyup="searchStudent()" />
+        <div id="estudiantesSuggestions" class="suggestions-box"></div>
+      </div>
+
+      <div class="filter-group">
+        <label>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#667eea"
+            style="display: inline; vertical-align: middle; margin-right: 4px;">
+            <path d="M4 6H20V8H4V6ZM4 11H20V13H4V11ZM4 16H20V18H4V16Z" />
+          </svg>
+          Materia
+        </label>
+        <select id="filterMateria">
+          <option value="">📚 Todas las materias</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Fecha Inicio</label>
+        <input type="date" id="filterFechaInicio" />
+      </div>
+
+      <div class="filter-group">
+        <label>Fecha Fin</label>
+        <input type="date" id="filterFechaFin" />
+      </div>
+
+      <div class="filter-actions">
+        <!-- Botón Embudo con dropdown -->
+        <div class="dropdown-container">
+          <button class="btn-filter funnel" onclick="toggleQuickFilters(event)" id="funnelBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 18H14V16H10V18ZM3 6V8H21V6H3ZM6 13H18V11H6V13Z" />
+            </svg>
+            Filtros
+          </button>
+          <div id="quickFiltersDropdown" class="dropdown-menu">
+            <button onclick="applyQuickFilter('hoy')">📅 Hoy</button>
+            <button onclick="applyQuickFilter('mes_actual')">📆 Mes actual</button>
+            <button onclick="applyQuickFilter('mes_anterior')">📆 Mes anterior</button>
+            <button onclick="applyQuickFilter('año_actual')">📅 Año actual</button>
+            <button onclick="applyQuickFilter('año_anterior')">📅 Año anterior</button>
+          </div>
+        </div>
+
+        <button class="btn-filter apply" onclick="applyFilters()">Aplicar</button>
+        <button class="btn-filter clear" onclick="clearFilters()">Limpiar</button>
+      </div>
+    </div>
+
+    <!-- ESTADÍSTICAS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="number" id="totalEstudiantes">-</div>
+        <div class="label">Estudiantes Registrados</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="asistenciasHoy">-</div>
+        <div class="label">Asistencias Hoy</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="totalAsistencias">-</div>
+        <div class="label">Total Asistencias</div>
+      </div>
+    </div>
+
+    <!-- ASISTENCIAS DEL DÍA -->
+    <div class="card">
+      <h2>Asistencias de Hoy</h2>
+      <div id="todayAttendance"></div>
+    </div>
+
+    <!-- LISTA DE ESTUDIANTES -->
+    <div class="card">
+      <h2>Estudiantes Registrados</h2>
+      <div id="studentsList"></div>
+    </div>
+
+    <a href="/" class="btn-back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+      </svg>
+      Volver al Inicio
+    </a>
+  </div>
+
+  <script>
+    let allEstudiantes = [];
+    let selectedEstudianteId = null;
+
+    function exportToExcel() {
+      const params = new URLSearchParams();
+      if (selectedEstudianteId) params.append('estudiante_id', selectedEstudianteId);
+      if (document.getElementById("filterMateria").value) params.append('materia_id', document.getElementById("filterMateria").value);
+      if (document.getElementById("filterFechaInicio").value) params.append('fecha_inicio', document.getElementById("filterFechaInicio").value);
+      if (document.getElementById("filterFechaFin").value) params.append('fecha_fin', document.getElementById("filterFechaFin").value);
+
+      window.location.href = '/api/export/excel' + (params.toString() ? '?' + params.toString() : '');
+    }
+
+    function exportToPDF() {
+      const params = new URLSearchParams();
+      if (selectedEstudianteId) params.append('estudiante_id', selectedEstudianteId);
+      if (document.getElementById("filterMateria").value) params.append('materia_id', document.getElementById("filterMateria").value);
+      if (document.getElementById("filterFechaInicio").value) params.append('fecha_inicio', document.getElementById("filterFechaInicio").value);
+      if (document.getElementById("filterFechaFin").value) params.append('fecha_fin', document.getElementById("filterFechaFin").value);
+
+      window.location.href = '/api/export/pdf' + (params.toString() ? '?' + params.toString() : '');
+    }
+
+    // Cargar estadísticas
+    async function loadStats() {
+      try {
+        const response = await fetch("/api/stats");
+        const data = await response.json();
+
+        document.getElementById("totalEstudiantes").textContent =
+          data.total_estudiantes;
+        document.getElementById("asistenciasHoy").textContent =
+          data.asistencias_hoy;
+        document.getElementById("totalAsistencias").textContent =
+          data.total_asistencias;
+      } catch (error) {
+        console.error("Error cargando estadísticas:", error);
+      }
+    }
+
+    // Cargar materias para el filtro
+    async function loadMaterias() {
+      try {
+        const response = await fetch("/api/materias");
+        const materias = await response.json();
+        const select = document.getElementById("filterMateria");
+
+        materias.forEach(m => {
+          const option = document.createElement("option");
+          option.value = m.id;
+          option.textContent = m.nombre;
+          select.appendChild(option);
+        });
+      } catch (error) {
+        console.error("Error cargando materias:", error);
+      }
+    }
+
+    // Cargar estudiantes para búsqueda
+    async function loadEstudiantes() {
+      try {
+        const response = await fetch("/api/students");
+        allEstudiantes = await response.json();
+      } catch (error) {
+        console.error("Error cargando estudiantes:", error);
+      }
+    }
+
+    // Búsqueda de estudiante
+    function searchStudent() {
+      const query = document.getElementById("filterEstudiante").value.toLowerCase();
+      const suggestionsBox = document.getElementById("estudiantesSuggestions");
+
+      if (query.length < 2) {
+        suggestionsBox.classList.remove("show");
+        selectedEstudianteId = null;
+        return;
+      }
+
+      const matches = allEstudiantes.filter(e =>
+        e.nombre.toLowerCase().includes(query) ||
+        String(e.id).includes(query)
+      );
+
+      if (matches.length > 0) {
+        suggestionsBox.innerHTML = matches.slice(0, 5).map(e => `
+          <div class="suggestion-item" onclick="selectStudent('${e.id}', \`${e.nombre}\`)">
+            <strong>${e.id}</strong> - ${e.nombre}
+          </div>
+        `).join('');
+        suggestionsBox.classList.add("show");
+      } else {
+        suggestionsBox.classList.remove("show");
+      }
+    }
+
+    function selectStudent(id, nombre) {
+      selectedEstudianteId = id;
+      document.getElementById("filterEstudiante").value = `${id} - ${nombre}`;
+      document.getElementById("estudiantesSuggestions").classList.remove("show");
+    }
+
+    // Click fuera para cerrar sugerencias
+    document.addEventListener('click', function (e) {
+      const suggestionsBox = document.getElementById("estudiantesSuggestions");
+      if (!e.target.closest('.filter-group')) {
+        suggestionsBox.classList.remove("show");
+      }
+    });
+
+    // Toggle filtros rápidos
+    function toggleQuickFilters(event) {
+      event.stopPropagation();
+      const dropdown = document.getElementById("quickFiltersDropdown");
+      dropdown.classList.toggle("show");
+    }
+
+    // Cerrar dropdown al hacer click fuera
+    document.addEventListener('click', function (e) {
+      const dropdown = document.getElementById("quickFiltersDropdown");
+      if (!e.target.closest('.dropdown-container')) {
+        dropdown.classList.remove("show");
+      }
+    });
+
+    // Aplicar filtro rápido
+    function applyQuickFilter(tipo) {
+      const now = new Date();
+      let fechaInicio, fechaFin;
+
+      if (tipo === 'hoy') {
+        fechaInicio = fechaFin = now.toISOString().split('T')[0];
+      } else if (tipo === 'mes_actual') {
+        fechaInicio = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+        fechaFin = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
+      } else if (tipo === 'mes_anterior') {
+        fechaInicio = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().split('T')[0];
+        fechaFin = new Date(now.getFullYear(), now.getMonth(), 0).toISOString().split('T')[0];
+      } else if (tipo === 'año_actual') {
+        fechaInicio = new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
+        fechaFin = new Date(now.getFullYear(), 11, 31).toISOString().split('T')[0];
+      } else if (tipo === 'año_anterior') {
+        fechaInicio = new Date(now.getFullYear() - 1, 0, 1).toISOString().split('T')[0];
+        fechaFin = new Date(now.getFullYear() - 1, 11, 31).toISOString().split('T')[0];
+      }
+
+      document.getElementById("filterFechaInicio").value = fechaInicio;
+      document.getElementById("filterFechaFin").value = fechaFin;
+      document.getElementById("quickFiltersDropdown").classList.remove("show");
+
+      applyFilters();
+    }
+
+    // Aplicar filtros
+    function applyFilters() {
+      const fechaInicio = document.getElementById("filterFechaInicio").value;
+      const fechaFin = document.getElementById("filterFechaFin").value;
+      const materiaId = document.getElementById("filterMateria").value;
+
+      loadTodayAttendance({ estudianteId: selectedEstudianteId, fechaInicio, fechaFin, materiaId });
+    }
+
+    // Limpiar filtros
+    function clearFilters() {
+      document.getElementById("filterEstudiante").value = "";
+      document.getElementById("filterMateria").value = "";
+      document.getElementById("filterFechaInicio").value = "";
+      document.getElementById("filterFechaFin").value = "";
+      selectedEstudianteId = null;
+      document.getElementById("estudiantesSuggestions").classList.remove("show");
+      loadTodayAttendance();
+    }
+
+    // Cargar asistencias con filtros opcionales
+    async function loadTodayAttendance(filters = {}) {
+      const container = document.getElementById("todayAttendance");
+      container.innerHTML =
+        '<div class="loading"><div class="spinner"></div></div>';
+
+      try {
+        // Construir URL con parámetros
+        let url = "/api/attendance/today";
+        const params = new URLSearchParams();
+
+        if (filters.estudianteId) params.append('estudiante_id', filters.estudianteId);
+        if (filters.materiaId) params.append('materia_id', filters.materiaId);
+        if (filters.fechaInicio) params.append('fecha_inicio', filters.fechaInicio);
+        if (filters.fechaFin) params.append('fecha_fin', filters.fechaFin);
+
+        if (params.toString()) url += `?${params.toString()}`;
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.length === 0) {
+          container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">📭</div>
+                            <p>No hay asistencias registradas con estos filtros</p>
+                        </div>
+                    `;
+          return;
+        }
+
+        let html = `
+                    <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Carrera</th>
+                                <th>Hora</th>
+                                <th>IP</th>
+                                <th>Estado</th>
+                                <th>%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+        data.forEach((record) => {
+          // Determinar badge de estado
+          let estadoBadge = '';
+          if (record.estado === 'A_TIEMPO') {
+            estadoBadge = '<span style="padding: 3px 10px; background: #10b981; color: white; border-radius: 12px; font-size: 0.8rem; font-weight: bold;">✅ A tiempo</span>';
+          } else if (record.estado === 'TARDE') {
+            estadoBadge = '<span style="padding: 3px 10px; background: #f59e0b; color: white; border-radius: 12px; font-size: 0.8rem; font-weight: bold;">⚠️ Tarde</span>';
+          } else if (record.estado === 'MUY_TARDE') {
+            estadoBadge = '<span style="padding: 3px 10px; background: #ef4444; color: white; border-radius: 12px; font-size: 0.8rem; font-weight: bold;">❌ Muy tarde</span>';
+          } else {
+            estadoBadge = '<span style="padding: 3px 10px; background: #6b7280; color: white; border-radius: 12px; font-size: 0.8rem;">-</span>';
+          }
+
+          html += `
+                        <tr>
+                            <td>${record.nombre}</td>
+                            <td>${record.carrera}</td>
+                            <td>${record.hora}</td>
+                            <td>${record.ip || 'N/A'}</td>
+                            <td>${estadoBadge}</td>
+                            <td><strong>${record.porcentaje}%</strong></td>
+                        </tr>
+                    `;
+        });
+
+        html += "</tbody></table></div>";
+        container.innerHTML = html;
+      } catch (error) {
+        console.error("Error cargando asistencias:", error);
+        container.innerHTML =
+          '<p style="color: red;">Error cargando datos</p>';
+      }
+    }
+
+    // Cargar lista de estudiantes
+    async function loadStudents() {
+      const container = document.getElementById("studentsList");
+      container.innerHTML =
+        '<div class="loading"><div class="spinner"></div></div>';
+
+      try {
+        const response = await fetch("/api/students");
+        const data = await response.json();
+
+        if (data.length === 0) {
+          container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">👤</div>
+                            <p>No hay estudiantes registrados</p>
+                        </div>
+                    `;
+          return;
+        }
+
+        let html = `
+                    <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Carrera</th>
+                                <th>Semestre</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+        data.forEach((student) => {
+          html += `
+                        <tr>
+                            <td><strong>${student.id}</strong></td>
+                            <td>${student.nombre}</td>
+                            <td>${student.carrera}</td>
+                            <td>${student.semestre}</td>
+                        </tr>
+                    `;
+        });
+
+        html += "</tbody></table></div>";
+        container.innerHTML = html;
+      } catch (error) {
+        console.error("Error cargando estudiantes:", error);
+        container.innerHTML =
+          '<p style="color: red;">Error cargando datos</p>';
+      }
+    }
+
+    // Inicializar
+    loadStats();
+    loadEstudiantes();
+    loadMaterias();
+    loadTodayAttendance();
+    loadStudents();
+  </script>
+</body>
+
+</html>

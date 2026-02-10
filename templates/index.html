@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartAttend - Sistema de Asistencia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      padding: 2rem 2.5rem;
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      margin-top: 0.75rem;
+      opacity: 0.95;
+      font-size: 1.05rem;
+      font-weight: 400;
+    }
+
+    .container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem 2rem;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2.5rem;
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    .menu-card {
+      background: white;
+      border-radius: 24px;
+      padding: 2.5rem;
+      text-align: center;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #1e3c72 0%, #7e22ce 100%);
+      transform: scaleX(0);
+      transition: transform 0.4s ease;
+    }
+
+    .menu-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .menu-card:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .menu-card .icon {
+      font-size: 4.5rem;
+      margin-bottom: 1.5rem;
+      display: inline-block;
+      transition: transform 0.4s ease;
+    }
+
+    .menu-card:hover .icon {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    .menu-card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+    }
+
+    .menu-card p {
+      color: #6b7280;
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .stats {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      color: white;
+      padding: 2rem;
+      border-radius: 20px;
+      margin-top: 3rem;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .stats h3 {
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5rem;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-item .number {
+      font-size: 3rem;
+      font-weight: 800;
+      display: block;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-item .label {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-top: 0.75rem;
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .container {
+        padding: 2rem 1rem;
+      }
+    }
+
+    /* Modal Styles */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 24px;
+      padding: 2.5rem;
+      text-align: center;
+      max-width: 450px;
+      width: 90%;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-content h2 {
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-content p {
+      color: #6b7280;
+      margin-bottom: 1.5rem;
+    }
+
+    .rol-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .rol-btn {
+      flex: 1;
+      padding: 1.5rem 1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 16px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .rol-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .rol-btn.estudiante:hover {
+      border-color: #3b82f6;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    }
+
+    .rol-btn.profesor:hover {
+      border-color: #7e22ce;
+      background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+    }
+
+    .rol-icon {
+      font-size: 2.5rem;
+    }
+
+    .rol-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .close-btn {
+      background: #6b7280;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .close-btn:hover {
+      background: #4b5563;
+    }
+
+    .clave-input {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.2rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .clave-input:focus {
+      outline: none;
+      border-color: #7e22ce;
+      box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.1);
+    }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    .confirm-btn {
+      background: linear-gradient(135deg, #7e22ce 0%, #9333ea 100%);
+      color: white;
+      border: none;
+      padding: 0.75rem 2rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .confirm-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(126, 34, 206, 0.3);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <h1>SmartAttend</h1>
+    <p>
+      Sistema Inteligente de Control de Asistencia con Reconocimiento Facial
+    </p>
+  </div>
+
+  <div class="container">
+    <div>
+      <div class="menu-grid">
+        <a href="/registrar_estudiante" class="menu-card">
+          <div class="icon">👤</div>
+          <h2>Registrar Estudiante</h2>
+          <p>Agrega un nuevo estudiante al sistema capturando su rostro</p>
+        </a>
+
+        <div class="menu-card" onclick="showRolModal()">
+          <div class="icon">✓</div>
+          <h2>Marcar Asistencia</h2>
+          <p>
+            Usa la cámara para marcar tu asistencia mediante reconocimiento
+            facial
+          </p>
+        </div>
+
+        <div class="menu-card" onclick="verificarAccesoReportes()">
+          <div class="icon">📋</div>
+          <h2>Ver Reportes</h2>
+          <p>Consulta el historial de asistencias y genera reportes (Solo Profesor)</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <h3>Estadísticas del Sistema</h3>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="number" id="totalStudents">-</span>
+            <span class="label">Estudiantes Registrados</span>
+          </div>
+          <div class="stat-item">
+            <span class="number" id="todayAttendance">-</span>
+            <span class="label">Asistencias Hoy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Selección de Rol -->
+  <div id="rolModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h2>¿Quién eres?</h2>
+      <p>Selecciona tu rol para continuar</p>
+      <div class="rol-buttons">
+        <button class="rol-btn estudiante" onclick="seleccionarRol('estudiante')">
+          <span class="rol-icon">👨‍🎓</span>
+          <span class="rol-text">Soy Estudiante</span>
+        </button>
+        <button class="rol-btn profesor" onclick="mostrarClaveProfesor()">
+          <span class="rol-icon">👨‍🏫</span>
+          <span class="rol-text">Soy Profesor</span>
+        </button>
+      </div>
+      <button class="close-btn" onclick="closeModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Modal de Clave Profesor -->
+  <div id="claveModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h2>🔐 Acceso Profesor</h2>
+      <p>Ingresa la clave de acceso</p>
+      <input type="password" id="claveInput" class="clave-input" placeholder="Ingresa la clave..." maxlength="10">
+      <p id="claveError" class="error-msg" style="display: none;">Clave incorrecta</p>
+      <div class="modal-buttons">
+        <button class="confirm-btn" onclick="verificarClave()">Verificar</button>
+        <button class="close-btn" onclick="closeClaveModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let accesoParaReportes = false;
+
+    // Cargar estadísticas
+    async function loadStats() {
+      try {
+        const response = await fetch('/api/stats');
+        const data = await response.json();
+
+        document.getElementById('totalStudents').textContent = data.total_estudiantes;
+        document.getElementById('todayAttendance').textContent = data.asistencias_hoy;
+      } catch (error) {
+        console.error('Error cargando estadísticas:', error);
+        document.getElementById('totalStudents').textContent = '0';
+        document.getElementById('todayAttendance').textContent = '0';
+      }
+    }
+
+    // Modal de Rol
+    function showRolModal() {
+      document.getElementById('rolModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('rolModal').style.display = 'none';
+    }
+
+    function seleccionarRol(rol) {
+      sessionStorage.setItem('modo', rol);
+      window.location.href = '/seleccionar_materia?modo=' + rol;
+    }
+
+    // Modal de Clave Profesor
+    function mostrarClaveProfesor() {
+      closeModal();
+      accesoParaReportes = false;
+      document.getElementById('claveModal').style.display = 'flex';
+      document.getElementById('claveInput').value = '';
+      document.getElementById('claveError').style.display = 'none';
+      document.getElementById('claveInput').focus();
+    }
+
+    function closeClaveModal() {
+      document.getElementById('claveModal').style.display = 'none';
+    }
+
+    async function verificarClave() {
+      const clave = document.getElementById('claveInput').value;
+      const errorEl = document.getElementById('claveError');
+
+      try {
+        const response = await fetch('/api/verify_profesor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clave })
+        });
+
+        if (response.ok) {
+          sessionStorage.setItem('modo', 'profesor');
+          sessionStorage.setItem('profesor_auth', 'true');
+          closeClaveModal();
+
+          if (accesoParaReportes) {
+            window.location.href = '/reportes';
+          } else {
+            window.location.href = '/seleccionar_materia?modo=profesor';
+          }
+        } else {
+          errorEl.style.display = 'block';
+          document.getElementById('claveInput').value = '';
+          document.getElementById('claveInput').focus();
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        errorEl.textContent = 'Error de conexión';
+        errorEl.style.display = 'block';
+      }
+    }
+
+    function verificarAccesoReportes() {
+      // Verificar si ya tiene acceso de profesor
+      if (sessionStorage.getItem('profesor_auth') === 'true') {
+        window.location.href = '/reportes';
+      } else {
+        accesoParaReportes = true;
+        document.getElementById('claveModal').style.display = 'flex';
+        document.getElementById('claveInput').value = '';
+        document.getElementById('claveError').style.display = 'none';
+        document.getElementById('claveInput').focus();
+      }
+    }
+
+    // Enter key para clave
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && document.getElementById('claveModal').style.display === 'flex') {
+        verificarClave();
+      }
+      if (e.key === 'Escape') {
+        closeModal();
+        closeClaveModal();
+      }
+    });
+
+    loadStats();
+  </script>
+</body>
+
+</html>

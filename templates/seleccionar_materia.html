@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleccionar Materia - SmartAttend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h1 {
+            color: #667eea;
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .header-title p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .clock {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .clock-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+        }
+
+        .clock-icon {
+            width: 48px;
+            height: 48px;
+            fill: #667eea;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 1.5rem;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .sidebar h2 {
+            color: #667eea;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-section h3 {
+            color: #444;
+            font-size: 0.9rem;
+            margin-bottom: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .current-class {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .current-class:hover {
+            transform: translateY(-2px);
+        }
+
+        .current-class .name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .current-class .time {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .next-class {
+            background: #f3f4f6;
+            padding: 0.8rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid #667eea;
+        }
+
+        .next-class .name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #333;
+            margin-bottom: 0.2rem;
+        }
+
+        .next-class .time {
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        /* CALENDARIO */
+        .calendar-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-header h2 {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: 80px repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .day-header {
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+            padding: 1rem 0.5rem;
+            background: #f0f4ff;
+            border-radius: 10px;
+        }
+
+        .time-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .calendar-cell {
+            min-height: 100px;
+            border: 2px dashed #e5e7eb;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .class-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .class-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .class-card.active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            animation: pulse-active 2s infinite;
+        }
+
+        .class-card.disabled {
+            background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%) !important;
+            cursor: not-allowed;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .class-card.disabled:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Colores específicos por materia */
+        .class-card.web {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+
+        .class-card.ia {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+        }
+
+        .class-card.lectura {
+            background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+        }
+
+        .class-card.bd {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .class-card.componentes {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        @keyframes pulse-active {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+        }
+
+        .class-card .name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+            line-height: 1.2;
+        }
+
+        .class-card .details {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        .class-card .icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 0.3rem;
+        }
+
+        /* COLORES POR MATERIA */
+        .class-card.web {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+
+        .class-card.ia {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+        }
+
+        .class-card.lectura {
+            background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+        }
+
+        .class-card.bd {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .class-card.componentes {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.5rem;
+            background: #6b7280;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-back:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                order: 2;
+            }
+
+            .calendar-grid {
+                font-size: 0.85rem;
+            }
+
+            .class-card .name {
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .calendar-grid {
+                grid-template-columns: 60px repeat(5, 1fr);
+                gap: 5px;
+            }
+
+            .class-card {
+                padding: 0.5rem;
+            }
+
+            .clock-display {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-title">
+                <h1>📅 Seleccionar Materia</h1>
+                <p id="currentDate">Cargando...</p>
+            </div>
+            <div class="clock">
+                <svg class="clock-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+                    <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <div class="clock-display" id="clock">--:--:--</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <h2>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+                    </svg>
+                    Horarios
+                </h2>
+
+                <div class="sidebar-section">
+                    <h3>En este momento</h3>
+                    <div id="currentClasses"></div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Próximas clases</h3>
+                    <div id="nextClasses"></div>
+                </div>
+
+                <button class="btn-back" onclick="window.location.href='/'">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+                    </svg>
+                    Volver
+                </button>
+            </div>
+
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <h2>Horario Semanal</h2>
+                </div>
+
+                <div class="calendar-grid" id="calendar">
+                    <!-- Se llenará con JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DAYS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES'];
+        const TIME_SLOTS = ['07:00', '09:00', '11:00'];
+
+        const MATERIA_COLORS = {
+            'DESARROLLO WEB': 'web',
+            'INTELIGENCIA ARTIFICIAL': 'ia',
+            'LECTURA Y ESCRITURA': 'lectura',
+            'MODELADO AVANZADO': 'bd',
+            'PROGRAMACION INTEGRATIVA': 'componentes'
+        };
+
+        let allHorarios = [];
+        let modo = new URLSearchParams(window.location.search).get('modo') || 'estudiante';
+
+        // Reloj en tiempo real
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+
+            // Fecha actual
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('es-ES', options);
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Cargar horarios
+        async function loadSchedule() {
+            try {
+                // Obtener todas las materias
+                const materiasRes = await fetch('/api/materias');
+                const materias = await materiasRes.json();
+
+                // Para cada materia, obtener sus horarios
+                const promises = materias.map(async (materia) => {
+                    const res = await fetch(`/api/horarios/materia/${materia.id}`);
+                    const horarios = await res.json();
+                    return horarios.map(h => ({ ...h, materia }));
+                });
+
+                const results = await Promise.all(promises);
+                allHorarios = results.flat();
+
+                renderCalendar();
+                updateSidebar();
+            } catch (error) {
+                console.error('Error cargando horarios:', error);
+            }
+        }
+
+        function renderCalendar() {
+            const calendar = document.getElementById('calendar');
+
+            // Header
+            let html = '<div class="time-label"></div>'; // esquina superior izquierda
+            DAYS.forEach(day => {
+                html += `<div class="day-header">${day}</div>`;
+            });
+
+            // Filas de horario
+            TIME_SLOTS.forEach(timeSlot => {
+                html += `<div class="time-label">${timeSlot}</div>`;
+
+                DAYS.forEach(day => {
+                    const horario = allHorarios.find(h =>
+                        h.dia === day && h.hora_inicio === timeSlot
+                    );
+
+                    if (horario) {
+                        // Verificar si es hoy
+                        const now = new Date();
+                        // getDay() returns 0=Sunday, 1=Monday, ..., 6=Saturday
+                        const daysMap = { 1: 'LUNES', 2: 'MARTES', 3: 'MIERCOLES', 4: 'JUEVES', 5: 'VIERNES' };
+                        const currentDay = daysMap[now.getDay()];
+                        const isToday = day === currentDay;
+
+                        const colorClass = getColorClass(horario.materia.nombre);
+                        const isActive = isCurrentClass(day, timeSlot, horario.hora_fin);
+
+                        if (!isToday) {
+                            // Clase no disponible hoy - gris y no clickeable
+                            html += `
+                                <div class="calendar-cell">
+                                    <div class="class-card disabled" title="No disponible hoy">
+                                        <div class="name">${shortenName(horario.materia.nombre)}</div>
+                                        <div class="details">${horario.hora_inicio}-${horario.hora_fin}</div>
+                                        <div class="details">No hoy</div>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            // Clase de hoy - verificar si puede seleccionarse
+                            const canSelect = canSelectClass(horario.hora_inicio, horario.hora_fin);
+                            const status = getClassStatus(horario.hora_inicio, horario.hora_fin);
+
+                            if (!canSelect) {
+                                // Clase finalizada - gris y no clickeable
+                                html += `
+                                    <div class="calendar-cell">
+                                        <div class="class-card disabled" title="${status.msg}">
+                                            <div class="name">${shortenName(horario.materia.nombre)}</div>
+                                            <div class="details">${horario.hora_inicio}-${horario.hora_fin}</div>
+                                            <div class="details">${status.icon} ${status.msg}</div>
+                                        </div>
+                                    </div>
+                                `;
+                            } else {
+                                // Clase disponible - clickeable con indicador de estado
+                                const statusBadge = status.status !== 'PROXIMA' ?
+                                    `<div class="status-badge">${status.icon}</div>` : '';
+
+                                html += `
+                                    <div class="calendar-cell">
+                                        <div class="class-card ${colorClass} ${isActive ? 'active' : ''}" 
+                                             onclick="selectClass(${horario.materia.id}, '${horario.materia.nombre}')"
+                                             title="${status.msg}">
+                                            ${statusBadge}
+                                            <div class="name">${shortenName(horario.materia.nombre)}</div>
+                                            <div class="details">${horario.hora_inicio}-${horario.hora_fin}</div>
+                                            <div class="details">${horario.aula || 'Lab'}</div>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                        }
+                    } else {
+                        html += '<div class="calendar-cell"></div>';
+                    }
+                });
+            });
+
+            calendar.innerHTML = html;
+        }
+
+        function getColorClass(nombreMateria) {
+            for (const [key, value] of Object.entries(MATERIA_COLORS)) {
+                if (nombreMateria.includes(key)) return value;
+            }
+            return 'web'; // default
+        }
+
+        function shortenName(nombre) {
+            const words = nombre.split(' ');
+            if (words.length > 3) {
+                return words.slice(0, 3).join(' ') + '...';
+            }
+            return nombre;
+        }
+
+        // ============================================================
+        // VALIDACIÓN DE TIEMPO PARA ASISTENCIA
+        // ============================================================
+        function canSelectClass(horaInicio, horaFin) {
+            const now = new Date();
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+            const [startH, startM] = horaInicio.split(':').map(Number);
+            const [endH, endM] = horaFin.split(':').map(Number);
+
+            const startMinutes = startH * 60 + startM;
+            const endMinutes = endH * 60 + endM;
+
+            // No permitir después de 30 min del inicio O después de que termina
+            const maxMinutes = Math.min(startMinutes + 30, endMinutes);
+
+            return currentMinutes <= maxMinutes;
+        }
+
+        function getClassStatus(horaInicio, horaFin) {
+            const now = new Date();
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+            const [startH, startM] = horaInicio.split(':').map(Number);
+            const startMinutes = startH * 60 + startM;
+
+            const diff = currentMinutes - startMinutes;
+
+            if (diff < 0) return { status: 'PROXIMA', icon: '⏰', msg: 'Próxima clase' };
+            if (diff <= 10) return { status: 'A_TIEMPO', icon: '✅', msg: 'A tiempo' };
+            if (diff <= 20) return { status: 'TARDE', icon: '⚠️', msg: 'Llegas tarde' };
+            if (diff <= 30) return { status: 'MUY_TARDE', icon: '❌', msg: 'Muy tarde' };
+            return { status: 'BLOQUEADA', icon: '🚫', msg: 'Clase finalizada' };
+        }
+
+        function isCurrentClass(dia, horaInicio, horaFin) {
+            const now = new Date();
+            // getDay() returns 0=Sunday, 1=Monday, ..., 6=Saturday
+            const daysMap = { 1: 'LUNES', 2: 'MARTES', 3: 'MIERCOLES', 4: 'JUEVES', 5: 'VIERNES' };
+            const currentDay = daysMap[now.getDay()];
+
+            if (currentDay !== dia) return false;
+
+            const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            return currentTime >= horaInicio && currentTime < horaFin;
+        }
+
+        function updateSidebar() {
+            const now = new Date();
+            const daysMap = { 1: 'LUNES', 2: 'MARTES', 3: 'MIERCOLES', 4: 'JUEVES', 5: 'VIERNES' };
+            const currentDay = daysMap[now.getDay()];
+            const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            // Clases actuales
+            const current = allHorarios.filter(h =>
+                h.dia === currentDay && currentTime >= h.hora_inicio && currentTime < h.hora_fin
+            );
+
+            const currentEl = document.getElementById('currentClasses');
+            if (current.length > 0) {
+                currentEl.innerHTML = current.map(h => `
+                    <div class="current-class" onclick="selectClass(${h.materia.id}, '${h.materia.nombre}')">
+                        <div class="name">${shortenName(h.materia.nombre)}</div>
+                        <div class="time">${h.hora_inicio} - ${h.hora_fin} | ${h.aula}</div>
+                    </div>
+                `).join('');
+            } else {
+                currentEl.innerHTML = '<p style="color: #666; font-size: 0.9rem;">No hay clases en este momento</p>';
+            }
+
+            // Próximas clases
+            const next = allHorarios.filter(h =>
+                h.dia === currentDay && h.hora_inicio > currentTime
+            ).slice(0, 3);
+
+            const nextEl = document.getElementById('nextClasses');
+            if (next.length > 0) {
+                nextEl.innerHTML = next.map(h => `
+                    <div class="next-class" onclick="selectClass(${h.materia.id}, '${h.materia.nombre}')">
+                        <div class="name">${shortenName(h.materia.nombre)}</div>
+                        <div class="time">${h.hora_inicio} - ${h.hora_fin}</div>
+                    </div>
+                `).join('');
+            } else {
+                nextEl.innerHTML = '<p style="color: #666; font-size: 0.9rem;">No hay más clases hoy</p>';
+            }
+        }
+
+        async function selectClass(materiaId, materiaNombre) {
+            try {
+                const response = await fetch('/api/generate_subject_token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ materia_id: materiaId, modo: modo })
+                });
+
+                const data = await response.json();
+                window.location.href = `/registro?token=${data.token}&materia_nombre=${encodeURIComponent(materiaNombre)}&modo=${modo}`;
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al seleccionar materia');
+            }
+        }
+
+        // Actualizar sidebar cada 30 segundos
+        setInterval(updateSidebar, 30000);
+
+        // Inicializar
+        loadSchedule();
+    </script>
+</body>
+
+</html>

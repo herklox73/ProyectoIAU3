@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Registrar Asistencia - SmartAttend</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    /* Mobile: Remove padding for full-screen */
+    @media (max-width: 768px) {
+      body {
+        padding: 0;
+        min-height: 100vh;
+        min-height: -webkit-fill-available;
+      }
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      margin-bottom: 1.5rem;
+    }
+
+    .header h1 {
+      background: linear-gradient(135deg, #0f172a 0%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      color: #6b7280;
+      font-size: 1rem;
+    }
+
+    .content {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .camera-container {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto 2rem;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      background: #000;
+      aspect-ratio: 4/3;
+    }
+
+    /* Mobile: Full-screen camera */
+    @media (max-width: 768px) {
+      .camera-container {
+        max-width: 100%;
+        margin: 0;
+        border-radius: 0;
+        height: 100vh;
+        height: -webkit-fill-available;
+        aspect-ratio: unset;
+      }
+    }
+
+    #video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #detectionCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .camera-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 320px;
+      height: 400px;
+      border: 4px solid rgba(59, 130, 246, 0.6);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 20;
+      /* Ensure overlay is above blur */
+    }
+
+    .blur-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+
+      /* Blur effect everywhere */
+      backdrop-filter: blur(8px) brightness(0.7);
+      -webkit-backdrop-filter: blur(8px) brightness(0.7);
+
+      /* Create a hole in the center */
+      mask-image: radial-gradient(circle at center, transparent 160px, black 162px);
+      -webkit-mask-image: radial-gradient(circle at center, transparent 160px, black 162px);
+    }
+
+    .camera-overlay.detecting {
+      border-color: rgba(251, 191, 36, 0.8);
+      animation: pulse 1.5s infinite;
+    }
+
+    .camera-overlay.ready {
+      border-color: rgba(16, 185, 129, 0.9);
+      box-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+    }
+
+    .camera-overlay.processing {
+      border-color: rgba(59, 130, 246, 0.9);
+      animation: rotate-border 2s linear infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4);
+      }
+
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+        box-shadow: 0 0 0 15px rgba(251, 191, 36, 0);
+      }
+    }
+
+    @keyframes rotate-border {
+      0% {
+        border-color: rgba(59, 130, 246, 0.9);
+        box-shadow: 0 0 30px rgba(59, 130, 246, 0.6);
+      }
+
+      25% {
+        border-color: rgba(16, 185, 129, 0.9);
+        box-shadow: 0 0 30px rgba(16, 185, 129, 0.6);
+      }
+
+      50% {
+        border-color: rgba(251, 191, 36, 0.9);
+        box-shadow: 0 0 30px rgba(251, 191, 36, 0.6);
+      }
+
+      75% {
+        border-color: rgba(16, 185, 129, 0.9);
+        box-shadow: 0 0 30px rgba(16, 185, 129, 0.6);
+      }
+
+      100% {
+        border-color: rgba(59, 130, 246, 0.9);
+        box-shadow: 0 0 30px rgba(59, 130, 246, 0.6);
+      }
+    }
+
+    /* Escáner Moderno (Reemplaza al óvalo negro) */
+    /* Estilos base movidos al bloque principal para unificar */
+
+    .scanner-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(to right, transparent, #10b981, transparent);
+      box-shadow: 0 0 15px #10b981;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .processing .scanner-line {
+      opacity: 1;
+      animation: scan 2s linear infinite;
+    }
+
+    @keyframes scan {
+      0% {
+        top: 0%;
+      }
+
+      50% {
+        top: 100%;
+      }
+
+      100% {
+        top: 0%;
+      }
+    }
+
+    .scanner-glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: inset 0 0 30px rgba(16, 185, 129, 0);
+      transition: box-shadow 0.3s;
+    }
+
+    .ready .scanner-glow {
+      box-shadow: inset 0 0 50px rgba(16, 185, 129, 0.4), 0 0 20px rgba(16, 185, 129, 0.4);
+      border: 3px solid #10b981;
+    }
+
+    @keyframes rotate-border {
+      0% {
+        border-color: #3b82f6;
+        box-shadow: 0 0 20px #3b82f6;
+      }
+
+      50% {
+        border-color: #10b981;
+        box-shadow: 0 0 20px #10b981;
+      }
+
+      100% {
+        border-color: #3b82f6;
+        box-shadow: 0 0 20px #3b82f6;
+      }
+    }
+
+    .detection-info {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.85);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .detection-info.success {
+      background: rgba(16, 185, 129, 0.9);
+    }
+
+    .detection-info.warning {
+      background: rgba(251, 191, 36, 0.9);
+    }
+
+    .detection-info.processing {
+      background: rgba(59, 130, 246, 0.9);
+    }
+
+    .instructions {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      border-radius: 12px;
+      border-left: 5px solid #3b82f6;
+    }
+
+    .instructions h3 {
+      color: #1e40af;
+      margin-bottom: 0.75rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .instructions p {
+      color: #1e3a8a;
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+
+    /* Mobile: Hide instructions on small screens */
+    @media (max-width: 768px) {
+      .header {
+        padding: 1rem;
+        margin-bottom: 0;
+        border-radius: 0;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+      }
+
+      .header p {
+        font-size: 0.875rem;
+      }
+
+      .content {
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .instructions {
+        display: none;
+      }
+
+      .btn-container {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.9);
+        padding: 1rem;
+        margin: 0;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+      }
+
+      .btn {
+        padding: 1.25rem 2rem;
+        font-size: 1.1rem;
+        width: 100%;
+      }
+    }
+
+    .btn-container {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 1rem 2.5rem;
+      font-size: 1.05rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-secondary {
+      background: #6b7280;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 2rem;
+      padding: 2rem;
+      border-radius: 12px;
+      display: none;
+      animation: slideIn 0.4s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result.success {
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      border: 3px solid #10b981;
+      color: #065f46;
+    }
+
+    .result.error {
+      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+      border: 3px solid #ef4444;
+      color: #991b1b;
+    }
+
+    .result.warning {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 3px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .result h3 {
+      margin-bottom: 1rem;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .result p {
+      margin: 0.75rem 0;
+      font-size: 1.05rem;
+    }
+
+    .result .confidence-bar {
+      margin-top: 1.5rem;
+      background: rgba(0, 0, 0, 0.1);
+      height: 36px;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .result .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      transition: width 0.5s ease;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 2.5rem;
+    }
+
+    .spinner {
+      border: 5px solid rgba(59, 130, 246, 0.1);
+      border-top: 5px solid #3b82f6;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1.5rem;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    canvas#canvas {
+      display: none;
+    }
+
+    .auto-capture-notice {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      border: 2px solid #3b82f6;
+      padding: 1rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      color: #1e40af;
+      font-weight: 600;
+    }
+
+    /* Blur Overlay Estático (Centrado) */
+    .blur-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+
+      /* Máscara fija en el centro */
+      mask-image: radial-gradient(circle at center, transparent 160px, black 320px);
+      -webkit-mask-image: radial-gradient(circle at center, transparent 160px, black 320px);
+
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Escáner Estático (Centrado) */
+    .scanner-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 320px;
+      height: 400px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    /* Resultado a la DERECHA */
+    .result {
+      position: fixed;
+      top: 50%;
+      right: 5%;
+      /* Mover a la derecha */
+      left: auto;
+      /* Quitar centrado horizontal */
+      transform: translateY(-50%);
+      width: 350px;
+      /* Un poco más angosto */
+      max-width: 90%;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .loading {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 2rem;
+      border-radius: 20px;
+      backdrop-filter: blur(5px);
+    }
+
+    .btn-container {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+    }
+
+    .detection-info {
+      position: fixed;
+      top: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 600px;
+      z-index: 20;
+      text-align: center;
+    }
+
+    /* Banner de Materia */
+    .materia-banner {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, rgba(30, 60, 114, 0.95) 0%, rgba(126, 34, 206, 0.95) 100%);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      z-index: 25;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      max-width: 90%;
+      animation: slideUp 0.4s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    .materia-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .materia-nombre {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 768px) {
+      .materia-banner {
+        bottom: 80px;
+        padding: 0.6rem 1rem;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Header removed/hidden for cleaner UI -->
+
+    <div class="content" style="background: transparent; box-shadow: none; padding: 0;">
+      <!-- Instructions removed/hidden -->
+
+      <div class="camera-container">
+        <video id="video" autoplay playsinline></video>
+        <canvas id="detectionCanvas"></canvas>
+
+        <!-- Blur Overlay applied here -->
+        <div class="blur-overlay"></div>
+
+        <!-- Escáner Moderno mantiene su posición pero ajuste z-index si es necesario -->
+        <div class="scanner-overlay" id="scannerOverlay" style="z-index: 10;">
+          <div class="scanner-line"></div>
+          <div class="scanner-glow"></div>
+        </div>
+
+        <div class="detection-info" id="detectionInfo">
+          Inicializando cámara...
+        </div>
+
+        <!-- Banner de Materia -->
+        <div id="materiaBanner" class="materia-banner" style="display: none;">
+          <span class="materia-label">📚 Materia:</span>
+          <span id="materiaNombre" class="materia-nombre">-</span>
+        </div>
+
+        <!-- Banner de Horario -->
+        <div id="horarioBanner"
+          style="display: none; position: absolute; top: 60px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(0,0,0,0.8); color: white; padding: 8px 20px; border-radius: 20px; font-size: 0.9rem; backdrop-filter: blur(10px);">
+          <span id="horarioInfo">⏰ 07:00 - 09:00</span>
+          <span id="horarioEstado"
+            style="margin-left: 10px; padding: 3px 10px; border-radius: 10px; font-weight: bold;">EN CURSO</span>
+        </div>
+      </div>
+
+      <div class="btn-container">
+        <button class="btn btn-secondary" onclick="window.location.href='/'">
+          Volver al Inicio
+        </button>
+      </div>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p style="font-weight: 600; color: #1e3a8a; font-size: 1.1rem">Procesando y reconociendo rostro...</p>
+      </div>
+
+      <div class="result" id="result"></div>
+
+      <canvas id="canvas"></canvas>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+
+  <script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const detectionCanvas = document.getElementById("detectionCanvas");
+    const loading = document.getElementById("loading");
+    const result = document.getElementById("result");
+    const overlay = document.getElementById("overlay");
+    const detectionInfo = document.getElementById("detectionInfo");
+    const progressRing = document.getElementById("progressRing");
+
+    let modelsLoaded = false;
+    let faceDetected = false;
+    let isProcessing = false;
+    let autoCaptureCooldown = false;
+
+    // Obtener token de URL (ya validado desde seleccionar_materia)
+    const urlParams = new URLSearchParams(window.location.search);
+    const subjectToken = urlParams.get('token');
+    const materiaNombre = urlParams.get('materia_nombre');
+    const modo = urlParams.get('modo') || sessionStorage.getItem('modo') || 'estudiante';
+
+    // Variable para materia_id (se obtiene del token en el servidor)
+    let materiaIdFromToken = null;
+
+    // Mostrar banner de materia si existe
+    if (subjectToken && materiaNombre) {
+      document.getElementById('materiaBanner').style.display = 'flex';
+      document.getElementById('materiaNombre').textContent = decodeURIComponent(materiaNombre);
+
+      // Decodificar token para obtener materia_id (base64 la primera parte)
+      try {
+        const tokenParts = subjectToken.split('.');
+        const payload = JSON.parse(atob(tokenParts[0]));
+        materiaIdFromToken = payload.materia_id;
+
+        // Cargar información del horario
+        loadHorarioInfo(materiaIdFromToken);
+      } catch (e) {
+        console.log('No se pudo decodificar el token para obtener horario');
+      }
+    }
+
+    // Función para cargar información del horario
+    async function loadHorarioInfo(materiaId) {
+      try {
+        const response = await fetch(`/api/horario/${materiaId}`);
+        const data = await response.json();
+
+        const horarioBanner = document.getElementById('horarioBanner');
+        const horarioInfo = document.getElementById('horarioInfo');
+        const horarioEstado = document.getElementById('horarioEstado');
+
+        if (data.tiene_clase_hoy) {
+          horarioBanner.style.display = 'block';
+          horarioInfo.textContent = `⏰ ${data.hora_inicio} - ${data.hora_fin}`;
+
+          // Colorear estado
+          if (data.estado === 'EN_CURSO') {
+            horarioEstado.textContent = '✅ EN CURSO';
+            horarioEstado.style.background = '#10b981';
+          } else if (data.estado === 'ESPERANDO') {
+            horarioEstado.textContent = `⏳ ${data.mensaje}`;
+            horarioEstado.style.background = '#f59e0b';
+          } else {
+            horarioEstado.textContent = '❌ FINALIZADA';
+            horarioEstado.style.background = '#ef4444';
+          }
+        } else {
+          // No hay clase hoy - mostrar advertencia
+          horarioBanner.style.display = 'block';
+          horarioInfo.textContent = `📅 ${data.dia_actual}`;
+          horarioEstado.textContent = '⚠️ Sin clase hoy';
+          horarioEstado.style.background = '#6b7280';
+        }
+      } catch (error) {
+        console.error('Error cargando horario:', error);
+      }
+    }
+
+    const synth = window.speechSynthesis;
+
+    function speak(text) {
+      if (synth.speaking) synth.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "es-ES";
+      utterance.rate = 1.0;
+      synth.speak(utterance);
+    }
+
+    async function init() {
+      try {
+        console.log("=== INICIALIZANDO SISTEMA ===");
+
+        if (typeof navigator === "undefined") {
+          throw new Error("Navigator no disponible");
+        }
+
+        let mediaDevices = navigator.mediaDevices;
+
+        if (!mediaDevices && navigator.webkitGetUserMedia) {
+          console.log("Usando webkit fallback...");
+          mediaDevices = {
+            getUserMedia: (constraints) =>
+              new Promise((resolve, reject) => {
+                navigator.webkitGetUserMedia(constraints, resolve, reject);
+              }),
+          };
+          navigator.mediaDevices = mediaDevices;
+        }
+
+        if (!mediaDevices && navigator.mozGetUserMedia) {
+          console.log("Usando moz fallback...");
+          mediaDevices = {
+            getUserMedia: (constraints) =>
+              new Promise((resolve, reject) => {
+                navigator.mozGetUserMedia(constraints, resolve, reject);
+              }),
+          };
+          navigator.mediaDevices = mediaDevices;
+        }
+
+        if (!mediaDevices || !mediaDevices.getUserMedia) {
+          throw new Error(
+            "getUserMedia no disponible. Asegúrate de estar en HTTPS o localhost"
+          );
+        }
+
+        detectionInfo.textContent = "Cargando modelos de detección...";
+
+        try {
+          await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(
+              "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model"
+            ),
+            faceapi.nets.faceLandmark68Net.loadFromUri(
+              "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model"
+            )
+          ]);
+          modelsLoaded = true;
+          console.log("[OK] Modelos cargados");
+        } catch (modelErr) {
+          console.warn("[WARNING] Modelos no disponibles:", modelErr.message);
+          modelsLoaded = false;
+        }
+
+        await initCameraWithFallbacks();
+
+        if (!modelsLoaded) {
+          detectionInfo.textContent = "Cámara lista (sin detección IA)";
+          detectionInfo.className = "detection-info";
+          speak("Cámara lista. Posiciónate frente a la cámara.");
+        } else {
+          detectionInfo.textContent = "Mantente dentro del círculo";
+          detectionInfo.className = "detection-info";
+          speak("Sistema listo. Posiciónate dentro del círculo para registrar tu asistencia.");
+        }
+      } catch (err) {
+        console.error("[ERROR] Error en inicialización:", err);
+        detectionInfo.textContent = "Error: " + err.message;
+        detectionInfo.className = "detection-info error";
+
+        setTimeout(() => {
+          alert(
+            "Error: " +
+            err.message +
+            "\n\n" +
+            "SOLUCIÓN: Accede desde:\n" +
+            "- Computadora: http://localhost:5000\n" +
+            "- Celular EN MISMA RED: http://[IP-PC]:5000\n\n" +
+            "O usa HTTPS en cualquier IP."
+          );
+        }, 500);
+      }
+    }
+
+    async function initCameraWithFallbacks() {
+      const constraints = [
+        {
+          video: {
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            facingMode: "user",
+          },
+        },
+        { video: { facingMode: "user" } },
+        { video: true },
+      ];
+
+      for (let i = 0; i < constraints.length; i++) {
+        try {
+          console.log(`Intento cámara ${i + 1}...`);
+          const stream = await navigator.mediaDevices.getUserMedia(
+            constraints[i]
+          );
+
+          video.srcObject = stream;
+
+          video.addEventListener(
+            "loadedmetadata",
+            () => {
+              detectionCanvas.width = video.videoWidth;
+              detectionCanvas.height = video.videoHeight;
+              if (modelsLoaded) {
+                startDetection();
+              }
+            },
+            { once: true }
+          );
+
+          return;
+        } catch (err) {
+          console.warn(`Intento ${i + 1} falló:`, err.message);
+          if (i === constraints.length - 1) {
+            throw new Error("Cámara no disponible: " + err.message);
+          }
+        }
+      }
+    }
+
+    async function startDetection() {
+      if (!modelsLoaded) return;
+
+      const detectFrame = async () => {
+        if (isProcessing) {
+          requestAnimationFrame(detectFrame);
+          return;
+        }
+
+        try {
+          // Ajustes optimizados para mayor sensibilidad en móvil
+          const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.2 });
+
+          const detections = await faceapi
+            .detectAllFaces(video, options)
+            .withFaceLandmarks();
+
+          const resizedDetections = faceapi.resizeResults(detections, {
+            width: detectionCanvas.width,
+            height: detectionCanvas.height
+          });
+
+          // Limpiar canvas
+          const ctx = detectionCanvas.getContext('2d');
+          ctx.clearRect(0, 0, detectionCanvas.width, detectionCanvas.height);
+
+          if (resizedDetections.length > 0) {
+            const detection = resizedDetections[0];
+            const box = detection.detection.box;
+
+            // DEFINIR VARIABLES DE CENTRO (Restauradas)
+            const centerX = video.videoWidth / 2;
+            const centerY = video.videoHeight / 2;
+            const faceCenterX = box.x + box.width / 2;
+            const faceCenterY = box.y + box.height / 2;
+
+            const distanceX = Math.abs(faceCenterX - centerX);
+            const distanceY = Math.abs(faceCenterY - centerY);
+
+            // Ajustado para ser más permisivo en móvil
+            const isGoodSize = box.width >= 80;
+            const isCentered = distanceX < 200 && distanceY < 200;
+
+            // Strict drawing: Only draw landmarks if face is centered enough to be the focus
+            // This prevents drawing on faces outside the circle
+            if (isCentered) {
+
+              // Dibujar estructura facial tipo malla (más suave)
+              const drawOptions = {
+                drawLines: true,
+                drawPoints: true,
+                lineWidth: 1,
+                pointSize: 2,
+                lineColor: 'rgba(16, 185, 129, 0.5)', // Verde esmeralda suave
+                pointColor: 'rgba(16, 185, 129, 0.8)'
+              };
+
+              faceapi.draw.drawFaceLandmarks(detectionCanvas, resizedDetections, drawOptions);
+            }
+
+            if (isGoodSize && isCentered) {
+              faceDetected = true;
+
+              // ANIMACIÓN: Activar efecto de escaneo
+              scannerOverlay.classList.remove('ready');
+              scannerOverlay.classList.add('detecting'); // Activa animación de pulso/escaneo
+
+              detectionInfo.textContent = "Rostro detectado - Capturando...";
+              detectionInfo.className = "detection-info success";
+
+              // CAPTURA AUTOMÁTICA
+              if (!autoCaptureCooldown) {
+                autoCaptureCooldown = true;
+                setTimeout(() => {
+                  captureAndRecognize();
+                }, 800);
+              }
+            } else {
+              faceDetected = false;
+              scannerOverlay.classList.remove('detecting', 'ready'); // Resetear animaciones
+              scannerOverlay.className = "scanner-overlay";
+              detectionInfo.textContent = "Centra tu rostro en el círculo";
+              detectionInfo.className = "detection-info warning";
+              autoCaptureCooldown = false; // Reset cooldown si se mueve
+            }
+          } else {
+            faceDetected = false;
+            scannerOverlay.className = "scanner-overlay";
+            detectionInfo.textContent = "Buscando rostro...";
+            detectionInfo.className = "detection-info";
+            autoCaptureCooldown = false;
+          }
+        } catch (err) {
+          console.error("Error en detección:", err);
+        }
+
+        // Programar siguiente frame
+        requestAnimationFrame(detectFrame);
+      };
+
+      // Iniciar loop
+      detectFrame();
+    }
+
+
+    async function captureAndRecognize() {
+      if (isProcessing) return;
+
+      isProcessing = true;
+      result.style.display = "none";
+
+      // Activar animación de procesamiento
+      scannerOverlay.className = "scanner-overlay processing";
+      detectionInfo.textContent = "Procesando reconocimiento facial...";
+      detectionInfo.className = "detection-info processing";
+
+      speak("Procesando reconocimiento facial.");
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0);
+
+      canvas.toBlob(
+        async (blob) => {
+          const formData = new FormData();
+          formData.append("image", blob, "capture.jpg");
+
+          // Agregar token de materia si existe (validación segura)
+          if (subjectToken) {
+            formData.append("subject_token", subjectToken);
+          }
+
+          try {
+            const response = await fetch("/api/recognize", {
+              method: "POST",
+              body: formData,
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+              const isNew = data.nuevo_registro;
+              scannerOverlay.className = "scanner-overlay ready";
+
+              // Determinar color y texto del estado
+              let estadoHTML = '';
+              if (data.estado === 'A_TIEMPO') {
+                estadoHTML = '<span style="display: inline-block; margin-top: 0.5rem; padding: 5px 15px; background: #10b981; color: white; border-radius: 20px; font-weight: bold;">✅ A TIEMPO</span>';
+              } else if (data.estado === 'TARDE') {
+                estadoHTML = '<span style="display: inline-block; margin-top: 0.5rem; padding: 5px 15px; background: #f59e0b; color: white; border-radius: 20px; font-weight: bold;">⚠️ TARDE</span>';
+              } else if (data.estado === 'MUY_TARDE') {
+                estadoHTML = '<span style="display: inline-block; margin-top: 0.5rem; padding: 5px 15px; background: #ef4444; color: white; border-radius: 20px; font-weight: bold;">❌ MUY TARDE</span>';
+              }
+
+              // Horario info
+              let horarioHTML = '';
+              if (data.horario) {
+                horarioHTML = `<p><strong>Horario:</strong> ${data.horario.hora_inicio} - ${data.horario.hora_fin} | ${data.horario.aula}</p>`;
+              }
+
+              result.className = "result success";
+              result.innerHTML = `
+                  <h3>${isNew ? "Asistencia Registrada" : "Ya Registrado Hoy"}</h3>
+                  <p style="font-size: 1.3rem; font-weight: 700; margin: 1rem 0;">
+                    ${data.nombre}
+                  </p>
+                  <p><strong>Código:</strong> ${data.codigo}</p>
+                  <p><strong>Carrera:</strong> ${data.carrera}</p>
+                  <p><strong>Semestre:</strong> <span style="color: #10b981; font-weight: 600;">${data.semestre}</span></p>
+                  ${horarioHTML}
+                  ${estadoHTML}
+                  ${isNew
+                  ? '<p style="margin-top: 1.5rem; font-weight: 700; font-size: 1.1rem;">✅ Asistencia registrada exitosamente</p>'
+                  : '<p style="margin-top: 1.5rem; font-weight: 700; font-size: 1.1rem;">✅ Tu asistencia ya fue registrada hoy</p>'
+                }
+                `;
+              result.style.display = "block";
+
+              detectionInfo.textContent = `Bienvenido, ${data.nombre}`;
+              detectionInfo.className = "detection-info success";
+
+              if (isNew) {
+                speak(`Asistencia registrada correctamente para ${data.nombre}.`);
+              } else {
+                speak(`Hola ${data.nombre}. Tu asistencia ya fue registrada hoy.`);
+              }
+
+              // Cooldown de 5 segundos antes de permitir otra captura
+              setTimeout(() => {
+                autoCaptureCooldown = false;
+                isProcessing = false;
+                scannerOverlay.className = "scanner-overlay";
+                detectionInfo.textContent = "Mantente dentro del círculo";
+                detectionInfo.className = "detection-info";
+              }, 5000);
+
+            } else {
+              scannerOverlay.className = "scanner-overlay";
+              result.className = "result error";
+
+              let errorMsg = data.error || "Error desconocido";
+              let helpText = "";
+
+              if (errorMsg.includes("No se detectó")) {
+                helpText = "<p><strong>Sugerencia:</strong> Asegúrate de estar bien iluminado y mirando a la cámara.</p>";
+              } else if (errorMsg.includes("no reconocida") || errorMsg.includes("confianza muy baja")) {
+                helpText = `
+                    <p><strong>Problema:</strong> El sistema no pudo reconocerte con suficiente certeza.</p>
+                    <p><strong>Solución:</strong> Intenta mejorar la iluminación y asegúrate de mirar directamente a la cámara.</p>
+                  `;
+              } else if (errorMsg.includes("no encontrado")) {
+                helpText = "<p><strong>Problema:</strong> No estás registrado en el sistema. Contacta al administrador.</p>";
+              }
+
+              result.innerHTML = `
+                  <h3>Error de Reconocimiento</h3>
+                  <p><strong>Mensaje:</strong> ${errorMsg}</p>
+                  ${helpText}
+                `;
+              result.style.display = "block";
+
+              detectionInfo.textContent = "Error - Intenta nuevamente";
+              detectionInfo.className = "detection-info error";
+
+              speak("No se pudo reconocer el rostro. Por favor intenta nuevamente.");
+
+              setTimeout(() => {
+                autoCaptureCooldown = false;
+                isProcessing = false;
+                scannerOverlay.className = "scanner-overlay";
+                detectionInfo.textContent = "Mantente dentro del círculo";
+                detectionInfo.className = "detection-info";
+              }, 3000);
+            }
+          } catch (error) {
+            scannerOverlay.className = "scanner-overlay";
+
+            result.className = "result error";
+            result.innerHTML = `
+                <h3>Error de Conexión</h3>
+                <p>No se pudo conectar con el servidor.</p>
+                <p><strong>Error:</strong> ${error.message}</p>
+              `;
+            result.style.display = "block";
+
+            detectionInfo.textContent = "Error de conexión";
+            detectionInfo.className = "detection-info error";
+
+            speak("Error de conexión con el servidor.");
+
+            setTimeout(() => {
+              autoCaptureCooldown = false;
+              isProcessing = false;
+            }, 3000);
+          }
+        },
+        "image/jpeg",
+        0.95
+      );
+    }
+
+    init();
+  </script>
+</body>
+
+</html>

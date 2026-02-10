@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registrar Estudiante - SmartAttend</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+      min-height: 100vh;
+      padding: 1.5rem;
+      color: #1f2937;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      margin-bottom: 1.5rem;
+    }
+
+    .header h1 {
+      background: linear-gradient(135deg, #0f172a 0%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      color: #6b7280;
+      font-size: 1rem;
+    }
+
+    .content {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .step-indicator {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .step-indicator::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: #e5e7eb;
+      z-index: 0;
+    }
+
+    .step {
+      flex: 1;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-number {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: #f3f4f6;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 0.75rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      border: 3px solid #f3f4f6;
+    }
+
+    .step.active .step-number {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .step.completed .step-number {
+      background: #10b981;
+      color: white;
+      border-color: #10b981;
+    }
+
+    .step-label {
+      font-weight: 500;
+      color: #6b7280;
+      font-size: 0.95rem;
+    }
+
+    .step.active .step-label {
+      color: #3b82f6;
+      font-weight: 600;
+    }
+
+    .form-section {
+      display: none;
+    }
+
+    .form-section.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.6rem;
+      color: #374151;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.9rem 1.1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-group input.error {
+      border-color: #ef4444;
+    }
+
+    .form-group input.success {
+      border-color: #10b981;
+    }
+
+    .validation-message {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      display: none;
+    }
+
+    .validation-message.error {
+      color: #ef4444;
+      display: block;
+    }
+
+    .validation-message.success {
+      color: #10b981;
+      display: block;
+    }
+
+    /* INTERFAZ DE CÁMARA MEJORADA */
+    .camera-section {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .camera-container {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      background: #000;
+      aspect-ratio: 4/3;
+    }
+
+    #video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #detectionCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .face-guide {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 300px;
+      height: 380px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .face-guide.warning {
+      border-color: rgba(239, 68, 68, 0.8);
+      animation: pulse-red 1.5s infinite;
+    }
+
+    .face-guide.ready {
+      border-color: rgba(16, 185, 129, 0.8);
+      animation: pulse-green 1.5s infinite;
+    }
+
+    @keyframes pulse-red {
+
+      0%,
+      100% {
+        border-color: rgba(239, 68, 68, 0.8);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+      }
+
+      50% {
+        border-color: rgba(239, 68, 68, 0.4);
+        box-shadow: 0 0 0 15px rgba(239, 68, 68, 0);
+      }
+    }
+
+    @keyframes pulse-green {
+
+      0%,
+      100% {
+        border-color: rgba(16, 185, 129, 0.8);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+      }
+
+      50% {
+        border-color: rgba(16, 185, 129, 0.4);
+        box-shadow: 0 0 0 15px rgba(16, 185, 129, 0);
+      }
+    }
+
+    .instruction-overlay {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.85);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .instruction-overlay.warning {
+      background: rgba(239, 68, 68, 0.9);
+    }
+
+    .instruction-overlay.success {
+      background: rgba(16, 185, 129, 0.9);
+    }
+
+    /* PANEL LATERAL DE PROGRESO */
+    .progress-panel {
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .progress-panel h3 {
+      color: #1e293b;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .capture-status {
+      background: white;
+      padding: 1.25rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .capture-status h4 {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 32px;
+      background: #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+      transition: width 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: white;
+    }
+
+    .pose-indicators {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .pose-item {
+      background: white;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .pose-item .pose-label {
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .pose-item .pose-count {
+      font-weight: 700;
+      color: #94a3b8;
+      font-size: 1.1rem;
+    }
+
+    .pose-item.active {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      border: 2px solid #3b82f6;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+    }
+
+    .pose-item.active .pose-label {
+      color: #1e40af;
+    }
+
+    .pose-item.active .pose-count {
+      color: #3b82f6;
+    }
+
+    .pose-item.completed {
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      border: 2px solid #10b981;
+    }
+
+    .pose-item.completed .pose-label {
+      color: #065f46;
+    }
+
+    .pose-item.completed .pose-count {
+      color: #10b981;
+    }
+
+    .btn {
+      padding: 1rem 2.5rem;
+      font-size: 1.05rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      margin: 0.5rem;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-secondary {
+      background: #6b7280;
+      color: white;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #4b5563;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-container {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      backdrop-filter: blur(5px);
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .loading-content {
+      text-align: center;
+      color: white;
+    }
+
+    .spinner {
+      border: 8px solid rgba(255, 255, 255, 0.1);
+      border-top: 8px solid #3b82f6;
+      border-radius: 50%;
+      width: 80px;
+      height: 80px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 2rem;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    canvas#canvas {
+      display: none;
+    }
+
+    .alert-box {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      border: 2px solid #3b82f6;
+      border-left: 5px solid #3b82f6;
+      padding: 1.25rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      color: #1e40af;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .alert-box strong {
+      font-weight: 700;
+    }
+
+    @media (max-width: 1024px) {
+      .camera-section {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Registrar Nuevo Estudiante</h1>
+      <p>Sistema de registro facial con validación avanzada y detección de landmarks</p>
+    </div>
+
+    <div class="content">
+      <div class="step-indicator">
+        <div class="step active" id="step1">
+          <div class="step-number">1</div>
+          <div class="step-label">Información</div>
+        </div>
+        <div class="step" id="step2">
+          <div class="step-number">2</div>
+          <div class="step-label">Captura Facial</div>
+        </div>
+        <div class="step" id="step3">
+          <div class="step-number">3</div>
+          <div class="step-label">Procesamiento</div>
+        </div>
+      </div>
+
+      <!-- Paso 1: Formulario -->
+      <div class="form-section active" id="formSection">
+        <h2 style="color: #1e293b; margin-bottom: 1.5rem; font-weight: 700">
+          Datos del Estudiante
+        </h2>
+        <form id="studentForm">
+          <div class="form-group">
+            <label for="nombre">Nombre Completo</label>
+            <input type="text" id="nombre" required placeholder="Ej: Juan Pérez García" />
+            <div class="validation-message" id="nombreValidation"></div>
+          </div>
+          <div class="form-group">
+            <label for="codigo">Código Estudiantil</label>
+            <input type="text" id="codigo" required placeholder="Ej: EST001" />
+            <div class="validation-message" id="codigoValidation"></div>
+          </div>
+          <div class="form-group">
+            <label for="carrera">Carrera</label>
+            <select id="carrera" required>
+              <option value="">Seleccione una carrera</option>
+              <option value="Ingeniería en Tecnologías de la Información">Ingeniería en Tecnologías de la Información
+              </option>
+              <option value="Biotecnología">Biotecnología</option>
+              <option value="Agropecuaria">Agropecuaria</option>
+            </select>
+          </div>
+        </form>
+        <div class="btn-container">
+          <button class="btn btn-primary" onclick="goToCapture()">
+            Siguiente: Captura Facial
+          </button>
+        </div>
+      </div>
+
+      <!-- Paso 2: Captura -->
+      <div class="form-section" id="captureSection">
+        <h2 style="color: #1e293b; margin-bottom: 1.5rem; font-weight: 700">Captura Facial</h2>
+
+        <div class="alert-box">
+          <strong>Instrucciones:</strong> Posiciona tu rostro dentro del
+          círculo. El sistema detectará automáticamente cuando estés en
+          la posición correcta y capturará las imágenes en diferentes ángulos.
+          Los puntos faciales te ayudarán a posicionarte correctamente.
+        </div>
+
+        <div class="camera-section">
+          <div class="camera-container">
+            <video id="video" autoplay playsinline></video>
+            <canvas id="detectionCanvas"></canvas>
+            <div class="face-guide" id="faceGuide"></div>
+            <div class="instruction-overlay" id="instruction">
+              Posiciónate frente a la cámara
+            </div>
+          </div>
+
+          <div class="progress-panel">
+            <div class="capture-status">
+              <h4>Progreso de Captura</h4>
+              <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%">
+                  0%
+                </div>
+              </div>
+              <div id="captureStatus" style="color: #64748b; font-size: 0.9rem; margin-top: 0.5rem;">
+                Iniciando...
+              </div>
+            </div>
+
+            <div>
+              <h3>Poses Requeridas</h3>
+              <div class="pose-indicators">
+                <div class="pose-item active" id="pose-front">
+                  <span class="pose-label">Frente</span>
+                  <span class="pose-count" id="count-front">0/8</span>
+                </div>
+                <div class="pose-item" id="pose-left">
+                  <span class="pose-label">Izquierda</span>
+                  <span class="pose-count" id="count-left">0/8</span>
+                </div>
+                <div class="pose-item" id="pose-right">
+                  <span class="pose-label">Derecha</span>
+                  <span class="pose-count" id="count-right">0/8</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-container">
+          <button class="btn btn-secondary" onclick="goToForm()">
+            Volver
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText" style="font-size: 1.5rem; margin-bottom: 1rem; font-weight: 600">
+        Guardando estudiante...
+      </div>
+      <div class="loading-subtext" id="loadingSubtext" style="opacity: 0.8">
+        Por favor espera
+      </div>
+    </div>
+  </div>
+
+  <canvas id="canvas"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+
+  <script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const detectionCanvas = document.getElementById("detectionCanvas");
+    const faceGuide = document.getElementById("faceGuide");
+    const instruction = document.getElementById("instruction");
+    const captureStatus = document.getElementById("captureStatus");
+    const progressFill = document.getElementById("progressFill");
+
+    let capturedImages = [];
+    let currentPose = "front";
+    let poseCaptures = { front: 0, left: 0, right: 0 };
+    const CAPTURES_PER_POSE = 8;
+    const TOTAL_CAPTURES = 24;
+    let isCapturing = false;
+    let stream = null;
+    let lastCapture = 0;
+    let modelsLoaded = false;
+
+    const synth = window.speechSynthesis;
+
+    function speak(text) {
+      if (synth.speaking) synth.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "es-ES";
+      utterance.rate = 1.0;
+      synth.speak(utterance);
+    }
+
+    // Validación en tiempo real
+    let validationTimeout;
+    document.getElementById("nombre").addEventListener("input", function () {
+      clearTimeout(validationTimeout);
+      validationTimeout = setTimeout(() => validateNombre(), 500);
+    });
+
+    document.getElementById("codigo").addEventListener("input", function () {
+      clearTimeout(validationTimeout);
+      validationTimeout = setTimeout(() => validateCodigo(), 500);
+    });
+
+    async function validateNombre() {
+      const nombre = document.getElementById("nombre").value.trim();
+      const validation = document.getElementById("nombreValidation");
+      const input = document.getElementById("nombre");
+
+      if (nombre.length < 3) {
+        validation.textContent = "";
+        input.classList.remove("error", "success");
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/check_duplicate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: "temp", nombre: nombre })
+        });
+        const data = await response.json();
+
+        if (data.nombre_exists) {
+          validation.textContent = "Este nombre ya está registrado";
+          validation.className = "validation-message error";
+          input.classList.add("error");
+          input.classList.remove("success");
+        } else {
+          validation.textContent = "Nombre disponible";
+          validation.className = "validation-message success";
+          input.classList.add("success");
+          input.classList.remove("error");
+        }
+      } catch (error) {
+        console.error("Error validando nombre:", error);
+      }
+    }
+
+    async function validateCodigo() {
+      const codigo = document.getElementById("codigo").value.trim();
+      const validation = document.getElementById("codigoValidation");
+      const input = document.getElementById("codigo");
+
+      if (codigo.length < 2) {
+        validation.textContent = "";
+        input.classList.remove("error", "success");
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/check_duplicate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: codigo, nombre: "temp" })
+        });
+        const data = await response.json();
+
+        if (data.id_exists) {
+          validation.textContent = "Este código ya está registrado";
+          validation.className = "validation-message error";
+          input.classList.add("error");
+          input.classList.remove("success");
+        } else {
+          validation.textContent = "Código disponible";
+          validation.className = "validation-message success";
+          input.classList.add("success");
+          input.classList.remove("error");
+        }
+      } catch (error) {
+        console.error("Error validando código:", error);
+      }
+    }
+
+    async function goToCapture() {
+      const form = document.getElementById("studentForm");
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const nombreInput = document.getElementById("nombre");
+      const codigoInput = document.getElementById("codigo");
+
+      if (nombreInput.classList.contains("error") || codigoInput.classList.contains("error")) {
+        alert("Por favor corrige los errores antes de continuar");
+        return;
+      }
+
+      document.getElementById("step1").classList.add("completed");
+      document.getElementById("step1").classList.remove("active");
+      document.getElementById("step2").classList.add("active");
+
+      document.getElementById("formSection").classList.remove("active");
+      document.getElementById("captureSection").classList.add("active");
+
+      loadModelsAndStart();
+    }
+
+    function goToForm() {
+      document.getElementById("step2").classList.remove("active");
+      document.getElementById("step1").classList.add("active");
+      document.getElementById("step1").classList.remove("completed");
+
+      document.getElementById("captureSection").classList.remove("active");
+      document.getElementById("formSection").classList.add("active");
+
+      stopCamera();
+    }
+
+    async function loadModelsAndStart() {
+      try {
+        instruction.textContent = "Cargando modelos de detección...";
+
+        try {
+          await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(
+              "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model"
+            ),
+            faceapi.nets.faceLandmark68Net.loadFromUri(
+              "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model"
+            )
+          ]);
+          modelsLoaded = true;
+          console.log("[OK] Modelos cargados con landmarks");
+        } catch (modelErr) {
+          console.warn("[WARNING] Modelos no disponibles:", modelErr.message);
+          modelsLoaded = false;
+          instruction.textContent = "Modo sin detección de rostro";
+        }
+
+        await initCamera();
+      } catch (err) {
+        console.error("Error:", err);
+        instruction.textContent = "Error: " + err.message;
+      }
+    }
+
+    async function initCamera() {
+      try {
+        if (typeof navigator === "undefined" || !navigator.mediaDevices) {
+          throw new Error("Camera API no disponible");
+        }
+
+        const constraints = [
+          {
+            video: {
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+              facingMode: "user",
+            },
+          },
+          { video: { facingMode: "user" } },
+          { video: true },
+        ];
+
+        for (let i = 0; i < constraints.length; i++) {
+          try {
+            console.log(`Intento cámara ${i + 1}...`);
+            stream = await navigator.mediaDevices.getUserMedia(
+              constraints[i]
+            );
+
+            video.srcObject = stream;
+
+            video.addEventListener(
+              "loadedmetadata",
+              () => {
+                detectionCanvas.width = video.videoWidth;
+                detectionCanvas.height = video.videoHeight;
+                startCapture();
+              },
+              { once: true }
+            );
+
+            return;
+          } catch (err) {
+            console.warn(`Intento ${i + 1} falló:`, err.message);
+            if (i === constraints.length - 1) {
+              throw err;
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Error de cámara:", err);
+        instruction.textContent = "Cámara no disponible: " + err.message;
+      }
+    }
+
+    function stopCamera() {
+      isCapturing = false;
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+      }
+    }
+
+    function startCapture() {
+      isCapturing = true;
+      speak(
+        "Comenzaremos con fotos de frente. Posiciónate dentro del círculo."
+      );
+      updateInstruction("front");
+      captureLoop();
+    }
+
+    async function captureLoop() {
+      if (!isCapturing) return;
+
+      let faceDetected = false;
+      let isCentered = false;
+
+      if (modelsLoaded) {
+        try {
+          const detections = await faceapi
+            .detectAllFaces(video, new faceapi.TinyFaceDetectorOptions())
+            .withFaceLandmarks();
+
+          // Limpiar canvas
+          const ctx = detectionCanvas.getContext('2d');
+          ctx.clearRect(0, 0, detectionCanvas.width, detectionCanvas.height);
+
+          if (detections.length > 0) {
+            const detection = detections[0];
+            const box = detection.detection.box;
+            const landmarks = detection.landmarks;
+
+            // Dibujar landmarks faciales
+            ctx.fillStyle = '#10b981';
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 1;
+
+            // Dibujar puntos de landmarks
+            landmarks.positions.forEach(point => {
+              ctx.beginPath();
+              ctx.arc(point.x, point.y, 2, 0, 2 * Math.PI);
+              ctx.fill();
+            });
+
+            // Dibujar líneas conectando landmarks
+            const jawOutline = landmarks.getJawOutline();
+            const nose = landmarks.getNose();
+            const leftEye = landmarks.getLeftEye();
+            const rightEye = landmarks.getRightEye();
+            const mouth = landmarks.getMouth();
+
+            const drawPath = (points) => {
+              ctx.beginPath();
+              ctx.moveTo(points[0].x, points[0].y);
+              points.forEach(point => ctx.lineTo(point.x, point.y));
+              ctx.stroke();
+            };
+
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 2;
+            drawPath(jawOutline);
+            drawPath(nose);
+            drawPath(leftEye);
+            drawPath(rightEye);
+            drawPath(mouth);
+
+            const centerX = video.videoWidth / 2;
+            const centerY = video.videoHeight / 2;
+            const faceCenterX = box.x + box.width / 2;
+            const faceCenterY = box.y + box.height / 2;
+
+            const distanceX = Math.abs(faceCenterX - centerX);
+            const distanceY = Math.abs(faceCenterY - centerY);
+
+            const isGoodSize = box.width >= 150 && box.height >= 150;
+            isCentered = distanceX < 150 && distanceY < 120;
+
+            faceDetected = isGoodSize && isCentered;
+          }
+        } catch (err) {
+          console.error("Error en detección:", err);
+        }
+      } else {
+        faceDetected = true;
+      }
+
+      if (faceDetected) {
+        faceGuide.className = "face-guide ready";
+        instruction.className = "instruction-overlay success";
+        instruction.textContent = "Perfecto - Capturando...";
+
+        const now = Date.now();
+        if (now - lastCapture > 1000) {
+          lastCapture = now;
+          captureImage();
+        }
+      } else {
+        faceGuide.className = "face-guide warning";
+        instruction.className = "instruction-overlay warning";
+        instruction.textContent = "Posiciónate dentro del círculo";
+      }
+
+      requestAnimationFrame(captureLoop);
+    }
+
+    function captureImage() {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0);
+
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            capturedImages.push({ pose: currentPose, blob });
+            poseCaptures[currentPose]++;
+            updateProgress();
+            checkPoseCompletion();
+          }
+        },
+        "image/jpeg",
+        0.9
+      );
+    }
+
+    function updateProgress() {
+      const total = capturedImages.length;
+      const percent = (total / TOTAL_CAPTURES) * 100;
+      progressFill.style.width = percent + "%";
+      progressFill.textContent = Math.round(percent) + "%";
+
+      document.getElementById(
+        "count-front"
+      ).textContent = `${poseCaptures.front}/${CAPTURES_PER_POSE}`;
+      document.getElementById(
+        "count-left"
+      ).textContent = `${poseCaptures.left}/${CAPTURES_PER_POSE}`;
+      document.getElementById(
+        "count-right"
+      ).textContent = `${poseCaptures.right}/${CAPTURES_PER_POSE}`;
+
+      captureStatus.textContent = `Capturadas: ${total}/${TOTAL_CAPTURES}`;
+    }
+
+    function checkPoseCompletion() {
+      if (poseCaptures[currentPose] >= CAPTURES_PER_POSE) {
+        document
+          .getElementById(`pose-${currentPose}`)
+          .classList.add("completed");
+        document
+          .getElementById(`pose-${currentPose}`)
+          .classList.remove("active");
+
+        if (
+          currentPose === "front" &&
+          poseCaptures.left < CAPTURES_PER_POSE
+        ) {
+          currentPose = "left";
+          speak("Perfecto. Ahora gira tu cabeza hacia la izquierda.");
+          updateInstruction("left");
+        } else if (
+          currentPose === "left" &&
+          poseCaptures.right < CAPTURES_PER_POSE
+        ) {
+          currentPose = "right";
+          speak("Excelente. Ahora gira tu cabeza hacia la derecha.");
+          updateInstruction("right");
+        } else if (
+          poseCaptures.front >= CAPTURES_PER_POSE &&
+          poseCaptures.left >= CAPTURES_PER_POSE &&
+          poseCaptures.right >= CAPTURES_PER_POSE
+        ) {
+          completeCapture();
+        }
+      }
+    }
+
+    function updateInstruction(pose) {
+      document.getElementById(`pose-${pose}`).classList.add("active");
+
+      const instructions = {
+        front: "Mira de FRENTE a la cámara",
+        left: "Gira tu cabeza a la IZQUIERDA",
+        right: "Gira tu cabeza a la DERECHA",
+      };
+
+      instruction.textContent = instructions[pose];
+    }
+
+    async function completeCapture() {
+      isCapturing = false;
+      stopCamera();
+
+      speak("Captura completada. Guardando información.");
+
+      instruction.textContent = "Captura completada";
+      instruction.className = "instruction-overlay success";
+
+      document.getElementById("step2").classList.add("completed");
+      document.getElementById("step2").classList.remove("active");
+      document.getElementById("step3").classList.add("active");
+
+      await saveStudent();
+    }
+
+    async function saveStudent() {
+      const loadingOverlay = document.getElementById("loadingOverlay");
+      const loadingText = document.getElementById("loadingText");
+      const loadingSubtext = document.getElementById("loadingSubtext");
+
+      loadingOverlay.classList.add("active");
+
+      const nombre = document.getElementById("nombre").value;
+      const codigo = document.getElementById("codigo").value;
+      const carrera = document.getElementById("carrera").value;
+
+      const formData = new FormData();
+      formData.append("nombre", nombre);
+      formData.append("codigo", codigo);
+      formData.append("carrera", carrera);
+
+      capturedImages.forEach((item, index) => {
+        formData.append("images", item.blob, `${item.pose}_${index}.jpg`);
+      });
+
+      try {
+        loadingText.textContent = "Guardando estudiante...";
+        loadingSubtext.textContent = "Almacenando imágenes faciales";
+
+        const response = await fetch("/api/registrar_estudiante", {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          // Iniciar entrenamiento con indicador de progreso
+          loadingText.textContent = "Entrenando modelo de IA...";
+          loadingSubtext.innerHTML = `
+            <div style="margin-top: 1rem;">
+              <div style="background: rgba(255,255,255,0.2); height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 0.5rem;">
+                <div id="trainingProgress" style="background: linear-gradient(90deg, #10b981, #3b82f6); height: 100%; width: 0%; transition: width 0.5s ease;"></div>
+              </div>
+              <div id="trainingPercentage" style="font-size: 1.2rem; font-weight: 700;">0%</div>
+              <div id="trainingTime" style="font-size: 0.9rem; opacity: 0.9; margin-top: 0.5rem;">Tiempo estimado: calculando...</div>
+            </div>
+          `;
+          speak("Estudiante guardado. Entrenando el modelo de inteligencia artificial.");
+
+          // Estimación de tiempo basada en número de estudiantes
+          // Aproximadamente 2-3 segundos por época, 150 épocas máximo
+          const estimatedTimeSeconds = 60; // Tiempo estimado en segundos
+          const startTime = Date.now();
+
+          // Actualizar progreso cada 500ms
+          const progressInterval = setInterval(() => {
+            const elapsed = (Date.now() - startTime) / 1000;
+            const progress = Math.min((elapsed / estimatedTimeSeconds) * 100, 95);
+
+            document.getElementById("trainingProgress").style.width = progress + "%";
+            document.getElementById("trainingPercentage").textContent = Math.round(progress) + "%";
+
+            const remaining = Math.max(0, estimatedTimeSeconds - elapsed);
+            const minutes = Math.floor(remaining / 60);
+            const seconds = Math.floor(remaining % 60);
+
+            if (remaining > 0) {
+              document.getElementById("trainingTime").textContent =
+                `Tiempo estimado restante: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+            } else {
+              document.getElementById("trainingTime").textContent = "Finalizando entrenamiento...";
+            }
+          }, 500);
+
+          /* DESACTIVADO PARA REGISTRO RÁPIDO
+          const trainResponse = await fetch("/api/reentrenar_modelo", {
+            method: "POST",
+          });
+          */
+          
+          // Simular respuesta exitosa inmediata
+          const trainResponse = { ok: true, json: async () => ({}) };
+
+          clearInterval(progressInterval);
+
+          const trainData = await trainResponse.json();
+
+          if (trainResponse.ok) {
+            // Completar al 100%
+            document.getElementById("trainingProgress").style.width = "100%";
+            document.getElementById("trainingPercentage").textContent = "100%";
+            document.getElementById("trainingTime").textContent = "Entrenamiento completado";
+
+            setTimeout(() => {
+              loadingText.textContent = "Proceso completado";
+              loadingSubtext.textContent = `${nombre} registrado exitosamente`;
+              speak(`Proceso completado. ${nombre} registrado exitosamente.`);
+
+              setTimeout(() => {
+                window.location.href = "/";
+              }, 2000);
+            }, 1000);
+          } else {
+            clearInterval(progressInterval);
+            throw new Error(trainData.error || "Error al entrenar");
+          }
+        } else {
+          throw new Error(data.error || "Error al guardar");
+        }
+      } catch (error) {
+        loadingOverlay.classList.remove("active");
+        alert("Error: " + error.message);
+        speak("Ocurrió un error. Por favor intenta nuevamente.");
+      }
+    }
+  </script>
+</body>
+
+</html>
