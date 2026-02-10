@@ -53,7 +53,7 @@ Siga los siguientes pasos para desplegar el proyecto en un entorno local.
 
 1.  **Clonar el repositorio o descargar el código fuente.**
     ```bash
-    git clone <URL_DEL_REPOSITORIO>
+    git clone https://github.com/herklox73/ProyectoIAU3.git
     cd proyectoIAV2
     ```
 
